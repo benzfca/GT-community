@@ -1,3 +1,4 @@
+import { emailConfig, verifiedEmail } from '../email-auth'
 import { env } from 'cloudflare:workers'
 import { getChatGPTUser } from '../chatgpt-auth'
 export const dynamic='force-dynamic'
@@ -9,27 +10,56 @@ const month=()=>new Date(Date.now()+25200000).toISOString().slice(0,7)
 const now=()=>new Date().toISOString()
 export async function POST(req:Request){
  if(req.headers.get('x-gt')!=='1'||req.headers.get('content-type')!=='application/json'||(req.headers.get('sec-fetch-site')&&req.headers.get('sec-fetch-site')!=='same-origin'))return fail(403)
- const user=await getChatGPTUser()
- if(!user)return fail(401)
- const uid=user.userId,email=user.email
+
  const db=env.DB!
  const query=(sql:string,...args:any[])=>args.length?db.prepare(sql).bind(...args):db.prepare(sql)
  const body=await req.json() as any
  if(!body||typeof body.action!=='string')return fail()
  const {action}=body
+ if(action==='emailConfig')return reply(emailConfig(env))
+ const token=req.headers.get('x-gt-email')
+ const native=await getChatGPTUser()
+ let verified=null
+ if(token!==null){
+  try{verified=await verifiedEmail(env, token)}catch{return fail(503)}
+  if(!verified)return fail(401)
+ }
+ if(!verified&&!native)return fail(401)
+ if(action==='linkEmail'){
+  // Only link after both identities have been verified on the same request.
+  if(!verified||!native||body.identity!==native.userId||
+     native.email.trim().toLowerCase()!==verified.email)return fail(403)
+  const result=await query(`INSERT OR IGNORE INTO email_logins(subject,member)
+   SELECT ?,uid FROM members WHERE uid=? AND status='active' AND lower(email)=?
+   AND NOT EXISTS(SELECT 1 FROM members WHERE uid=?)`,
+   verified.subject,native.userId,verified.email,verified.subject).run()
+  if(!result.meta.changes){
+   const existing=await query('SELECT member FROM email_logins WHERE subject=?',verified.subject).first<any>()
+   if(existing?.member!==native.userId)return fail(409)
+  }
+  return reply({ok:true})
+ }
+ const link=verified ? await query('SELECT member FROM email_logins WHERE subject=?',verified.subject).first<any>() : null
+ const uid:string=verified ? (link?.member || verified.subject) : native!.userId
+ const email=verified ? verified.email : native!.email
  if(action!=='session'&&body.identity!==uid)return fail(403)
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(email.trim().toLowerCase()))),n=>n.toString(16).padStart(2,'0')).join('')
  let admin=false
  if(hash===ownerHash){
-  await query('INSERT OR IGNORE INTO owner(slot,uid) VALUES(1,?)',uid).run()
+  if(!verified)await query('INSERT OR IGNORE INTO owner(slot,uid) VALUES(1,?)',uid).run()
   admin=!!await query('SELECT slot FROM owner WHERE slot=1 AND uid=?',uid).first()
-  if(admin)await query("INSERT OR IGNORE INTO members(uid,email,nickname,ref,status,joined,changed) VALUES(?,?,'ผู้ดูแล','','active',?,?)",uid,email,now(),now()).run()
+  if(admin)await query("INSERT OR IGNORE INTO members(uid,email,nickname,ref,status,joined,changed) VALUES(?,?,'เบนซ์','','active',?,?)",uid,email,now(),now()).run()
  }
- const member=await query('SELECT status,nickname,share,revision FROM members WHERE uid=?',uid).first<any>()
+ const member=await query('SELECT status,nickname,share,revision,email FROM members WHERE uid=?',uid).first<any>()
+ if(verified && member && member.email.toLowerCase()!==email)return fail(403)
+ if(verified && !member){
+  const existing=await query('SELECT uid FROM members WHERE lower(email)=? LIMIT 1',email).first()
+  if(existing || hash===ownerHash)return reply({status:'linkRequired',email,identity:uid},action==='session'?200:409)
+ }
  if(action==='session'){
   const status=member?.status||'new'
   const journal=status==='active'?await query("SELECT journal,revision FROM members WHERE uid=? AND status='active'",uid).first<any>():null
-  return reply({identity:uid,email,status,admin,nickname:member?.nickname,share:JSON.parse(member?.share||'[]'),revision:journal?.revision,data:journal?.journal?JSON.parse(journal.journal):null})
+  return reply({identity:uid,email,emailLogin:!!verified,status,admin,nickname:member?.nickname,share:JSON.parse(member?.share||'[]'),revision:journal?.revision,data:journal?.journal?JSON.parse(journal.journal):null})
  }
  if(action==='apply'&&!member){
   const {nickname,ref}=body
@@ -51,11 +81,17 @@ export async function POST(req:Request){
  }
  if(action==='publish'){
   const chosen=body.chosen
-  if(!Array.isArray(chosen)||!chosen.length||chosen.length>7||chosen.some(k=>!kinds.slice(0,7).includes(k)))return fail()
+  if(!Array.isArray(chosen)||!chosen.length||chosen.length>8||chosen.some(k=>k!=='habits'&&!kinds.slice(0,7).includes(k)))return fail()
   const src=await query("SELECT journal,revision FROM members WHERE uid=? AND status='active'",uid).first<any>()
   if(body.date!==today||!src?.journal||src.revision!==body.revision)return fail(409)
   const stats:Record<string,number>={}
-  for(const item of JSON.parse(src.journal).items){
+  const journal=JSON.parse(src.journal)
+  if(chosen.includes('habits')){
+   stats.habits=(journal.habits || []).filter((h:any)=>
+    !h.paused && h.log.some((entry:any)=>entry.d===today && entry.n>=h.goal)
+   ).length
+  }
+  for(const item of journal.items){
    if(chosen.includes(item.type))for(const l of item.log)if(l.d===today)stats[item.type]=(stats[item.type]||0)+l.n
   }
   if(chosen.some(k=>!Number.isSafeInteger(stats[k])||stats[k]<=0))return fail()

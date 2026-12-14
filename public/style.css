@@ -4,7 +4,7 @@
 .dark{color-scheme:dark;--paper:#1c1c1a;--ink:#faf6ec;--muted:#c4beb3;--soft:#3d3120;--gold:#efc36b;--line:#393833;--hover:#312f29;--base:#10100f}
 body{background:var(--base);color:var(--ink);--border:var(--line);--g:var(--gold);--bg:var(--soft);--c:var(--gold);--bar:#d8a540}
 header,article,input,select,textarea,dialog,nav{background:var(--paper);color:var(--ink);border-color:var(--line)}
-.mark{display:block;background:white url(gt.webp) 50% 3.95% / 661% auto;width:46px;height:36px}
+.mark{display:block;background:white url(gt.webp) 50% 3.12% / 661% auto;width:46px;height:30px;flex:none}
 .dark .mark{filter:invert(1);mix-blend-mode:screen}
 nav{gap:0}nav button{padding-inline:10px}button:hover,a:hover{background:var(--hover)}small,.muted,.empty,.plus,nav{color:var(--muted)}
 .primary,.primary:hover{background:var(--ink);color:var(--paper)}
@@ -38,3 +38,194 @@ progress{--bar:#d5a340;background:var(--hover)}progress::-webkit-progress-bar{ba
 .feedLink,.feedTools,.reportStat{display:flex;align-items:center;gap:10px}.feedLink{justify-content:space-between;background:var(--soft);border-radius:14px;padding:5px 10px;margin-top:16px}.feedTools{margin:18px 0}.feedTools input{width:170px}.feedTools button,.heart{background:var(--paper);border:1px solid var(--line);font-size:14px;white-space:nowrap}.reports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0;align-items:start}.report{overflow-wrap:anywhere}.reportStat{margin:10px 0}.reportStat b{margin-left:auto;white-space:nowrap;font-size:14px}.reportStat .icon{width:32px;height:32px;border-radius:10px}.reportStat svg{width:19px}.wide{width:100%;margin-top:12px}.initial{background:var(--soft);color:var(--gold);font-weight:700;font-size:22px;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;flex-shrink:0}.stats{margin:14px 0;border-block:1px solid var(--line);padding:4px 0}.heart[aria-pressed=true]{color:var(--gold);background:var(--soft)}
 @media(max-width:1080px) and (min-width:861px){nav button{padding:8px 5px;font-size:14px}nav{gap:0}header div{gap:4px}}
 @media(max-width:860px){nav{gap:0}nav button{width:16.66%;white-space:nowrap;font-size:13px}nav button.active{border-radius:11px}.reports{grid-template-columns:1fr}.feedTools{gap:6px}.feedTools button{padding:10px}.feedTools input{flex:1;min-width:0}#feedBody h1{margin:0}}
+
+.journal label{min-width:0;font-weight:600}
+.journal input,.journal textarea{display:block;margin-top:4px;font-weight:400}
+.journal textarea{min-height:145px;resize:vertical}
+.journal .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.journal .line input{margin:0}
+.journal .commit{position:sticky;bottom:-1px;padding-top:10px;background:var(--paper);box-shadow:0 12px 0 5px var(--paper)}
+.journal .commit button{margin:0}
+.journal .danger:not(:empty){padding:0 0 8px;font-size:15px}
+.journal [aria-invalid=true]{outline:2px solid #c46048}
+.journal .hint{display:block;margin:10px 0 0}
+.eventTag{display:block;color:var(--gold);margin:4px 0;font-weight:600}
+#sync:not([hidden]){padding:10px 16px;background:var(--soft);color:var(--ink);text-align:center}
+#toast{width:max-content;max-width:90vw;text-align:center}
+@media(max-width:480px){dialog{padding:18px;max-height:92dvh}.journal input[type=date]{min-height:46px;max-width:100%;appearance:none}}
+
+.removal strong{display:block;margin:16px 0 12px;padding:12px 14px;border-radius:12px;background:var(--hover);font:600 17px/1.5 system-ui;overflow-wrap:anywhere;max-height:20dvh;overflow:auto}
+.removal p{line-height:1.6}
+.removal .danger:not(:empty){margin-top:12px}
+.removal .pair{margin-top:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.removal button{min-height:48px;font-weight:600;padding:10px 6px}
+.removal .cancel{background:var(--hover);border:1px solid var(--line)}
+.removal .accept{color:#fff;background:#ae302b}
+.removal .accept:disabled{opacity:.65}
+button[data-remove]{min-height:46px}
+
+/* Personal daily habits */
+.habits{margin-top:16px}
+.habits .row{flex-wrap:wrap;gap:8px}
+.habits>.muted{margin:7px 0 0}
+.habitAdd,.habitAdd:hover{color:var(--gold);background:var(--soft);min-height:44px;padding:9px 13px;gap:5px}
+.habitSummary{display:flex;align-items:center;gap:14px;margin:7px 0 8px}
+.habitSummary small{white-space:nowrap}
+.habitSummary progress{max-width:180px;min-width:0;flex:1;height:6px}
+.habitList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+.habitRow{border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;min-width:0}
+.habitTitle{flex:1;display:block;min-width:0;text-align:left;overflow-wrap:anywhere;padding:5px 0;font-size:16px}
+.habitTitle small{display:block;font-weight:400}
+.habitTitle svg{height:14px;width:14px;margin-left:3px;color:var(--muted)}
+.habitStep{display:flex;gap:7px}
+.habitStep button,.habitTick{border-radius:50%;border:1px solid var(--line);padding:0;width:44px;height:44px;flex:none}
+.habitStep button:last-child,.habitTick[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.habitTick[aria-pressed=false]{color:var(--muted)}
+.habitTick[aria-pressed=true]{background:var(--gold);color:var(--paper);border-color:var(--gold)}
+.habitStep button:disabled{opacity:.4;cursor:default}
+.reached small{color:var(--gold);font-weight:600}
+.pausedHabits{border-top:1px solid var(--line);margin-top:8px}
+.pausedHabits summary{cursor:pointer;font-size:15px;color:var(--muted);padding:12px 0 4px}
+.habitSamples{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.habitSamples button{font-size:14px;padding:7px 11px;font-weight:500;background:var(--hover);border-radius:24px}
+.habitForm fieldset{margin:16px 0 0;padding:0;border:none;min-width:0}
+.habitForm legend{font-size:15px;font-weight:600;padding:0;margin-bottom:6px}
+.habitForm fieldset button{border:1px solid var(--line);font-size:15px;min-height:45px;padding:6px;gap:4px}
+.habitForm fieldset button[aria-pressed=true]{border-color:var(--gold);background:var(--soft);color:var(--gold)}
+.habitForm fieldset button:disabled{cursor:default}
+.habitForm .line{font-weight:400}
+.habitForm .line input{flex:none}
+.habitHistory{margin-top:16px;padding:12px;border-radius:14px;background:var(--base)}
+.habitHistory>div{display:grid;grid-template-columns:repeat(7,1fr);margin-top:6px;gap:3px}
+.habitHistory>div>div{text-align:center;min-width:0}
+.habitHistory span{display:block;border-radius:8px;line-height:32px;font-size:14px;background:var(--hover);color:var(--muted);overflow:auto}
+.habitHistory .met span{background:var(--gold);color:var(--paper)}
+.habitHistory .partial span{background:var(--soft);color:var(--gold)}
+@media(max-width:760px){.habitList{grid-template-columns:1fr}.habitRow:last-child{padding-bottom:0}.habits{margin-top:14px}.habitAdd{font-size:15px;padding:8px 10px}}
+
+/* Listening lists, bookshelves and one-note previews */
+.collectionSearch{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.collectionSearch select,.journal select{min-width:0;max-width:100%}
+.journal select{display:block;margin-top:4px;font-weight:400}
+.listTools{margin:20px 0 12px;flex-wrap:wrap}
+.listTools h2{font-size:19px}
+.softBtn,.softBtn:hover,.toggleLeft[aria-pressed=true]{background:var(--soft);color:var(--gold)}
+.softBtn,.toggleLeft,.listBack,.actions button,.actions a{min-height:44px}
+.toggleLeft{font-size:14px;padding:7px 10px;border:1px solid var(--line)}
+.listCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:12px}
+.listCard{display:block;min-width:0;text-align:left;padding:18px;background:var(--paper);border:1px solid var(--line);border-radius:17px}
+.listCard:hover{border-color:var(--accent)}
+.listHeading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.listHeading b{overflow-wrap:anywhere;font-size:18px}
+.listHeading strong{font-size:23px;letter-spacing:0;color:var(--gold)}
+.listCard progress{margin:14px 0 8px}
+.listCard small{font-weight:450}
+.listCard .row{margin-top:12px;gap:5px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+.currentList{margin:4px 0 16px}
+.listBack{padding-left:0}
+.allClips{margin:22px 0 10px}
+.pickClips{min-width:0;border:0;border-top:1px solid var(--line);margin:16px 0 0;padding:0}
+.pickClips legend{padding:0 10px 0 0;font-weight:600}
+.pickClips label.line{padding:9px 0;margin:2px 0;font-weight:450;overflow-wrap:anywhere;min-height:44px}
+.pickClips .line input,.sharePreview .line input{margin:0;flex:none}
+.pickClips small{display:block}
+.shelfTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+.shelfTabs button{background:var(--paper);border:1px solid var(--line);min-height:48px;padding:8px;font-size:15px;gap:8px}
+.shelfTabs b{font:650 16px system-ui;font-variant-numeric:tabular-nums}
+.shelfTabs button[aria-pressed=true]{background:var(--soft);border-color:var(--gold);color:var(--gold)}
+.read.item progress{margin:8px 0}
+.read.item p{margin-top:10px}
+.item .row>button{flex:none}
+.sharePreview .muted{margin:10px 0}
+.sharePreview textarea{min-height:25dvh;resize:vertical;line-height:1.6}
+.sharePreview small{display:block;text-align:center;margin-top:10px}
+.sharePreview [role=status]:not(:empty){color:var(--gold);font-size:15px;margin-top:10px}
+@media(max-width:680px){
+ .shelfTabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .shelfTabs button{justify-content:space-between;padding-inline:14px}
+ .listCard{padding:14px}
+ .listCards{gap:9px}
+ .listCard progress{margin:10px 0 6px}
+ .listHeading strong{font-size:21px}
+ .collectionSearch{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+ .section h1{font-size:23px}
+}
+@media(max-width:390px){.section{flex-wrap:wrap;gap:6px}.section .primary{font-size:15px;padding-inline:9px}}
+
+/* Daily check-in and four primary destinations */
+nav button {font-weight:500;min-height:46px}
+nav button.active {font-weight:750;color:var(--gold);background:var(--soft)}
+nav button.active svg {stroke-width:2.4}
+#sync:not([hidden]) {position:sticky;top:0;z-index:6}
+#toast {padding:10px 16px;bottom:calc(90px + env(safe-area-inset-bottom))}
+#toast button {margin-left:10px;text-decoration:underline;background:transparent;padding:6px 4px}
+.libraryTabs {display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:var(--hover);border:1px solid var(--line)}
+.libraryTabs button {padding:10px 4px;color:var(--muted);min-height:46px}
+.libraryTabs [aria-pressed=true] {background:var(--paper);color:var(--gold);font-weight:700;box-shadow:0 2px 5px #0001}
+.todayCover {padding:28px 34px;min-height:164px;display:flex;flex-direction:column;justify-content:center}
+.todayCover h1 {margin:5px 0 0;line-height:1.35;max-width:80%;letter-spacing:0}
+.todayCover .coverButton {width:44px;height:44px;border-radius:50%;bottom:14px;right:14px}
+.todayCover:not(.custom) .coverButton {background:#fffdfaeb;color:#322716}
+.todayLayout {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;gap:20px;margin-top:20px}
+.todaySide {display:grid;gap:16px;min-width:0}
+.dailySummary {margin:0 0 12px}
+.dailySummary b {color:var(--gold);font-size:1.25rem}
+.dailySummary progress {margin-top:12px;height:8px}
+.todayList>*+* {border-top:1px solid var(--line)}
+.todayList .habitRow {padding-inline:4px}
+.checkLine,.dailyAction {display:flex;align-items:center;gap:12px;width:100%;min-width:0}
+.dailyAction {text-align:left;justify-content:flex-start;padding:13px 4px;min-height:68px;flex:1;border-radius:0}
+.dailyLabel {flex:1;overflow-wrap:anywhere;min-width:0}
+.dailyLabel b,.dailyLabel small {display:block;font-weight:400}
+.dailyLabel b {font-weight:600}
+.dailyAction .icon {width:38px;height:38px;border-radius:12px}
+.dailyAction .icon svg {width:21px}
+.checkBox,.dailyMark,.weekDays span {display:grid;place-items:center;border-radius:50%;flex:none}
+.checkBox {height:26px;width:26px;margin:6px;border:2px solid var(--muted)}
+.dailyMark {width:36px;height:36px;margin:0 0 0 auto;color:var(--gold);background:var(--soft)}
+.changeHabit {width:44px;height:44px;flex:none;color:var(--muted)}
+.changeHabit svg {width:18px}
+.dailyAction[aria-pressed=true] .checkBox,.metToday .dailyMark,.logged span {background:var(--gold);color:var(--paper);border-color:var(--gold)}
+.dailyAction[aria-pressed=true] small,.metToday small {color:var(--gold)}
+.todayTools {display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding-block:6px}
+.todayTools button {padding:6px 2px;min-height:44px}
+.todayTools svg {width:18px}
+.todayButtons {display:grid;grid-template-columns:1fr 1.1fr;gap:10px}
+.todayButtons button {padding:12px 4px;min-height:48px}
+.todayButtons .primary {color:#251b0d;background:var(--accent)}
+.weekDays {display:grid;grid-template-columns:repeat(7,1fr);margin-top:15px}
+.weekDays>div {display:grid;gap:7px;justify-items:center}
+.weekDays span {width:34px;height:34px;font-weight:600;font-size:14px}
+.weekDays div:not(.logged) span {color:var(--muted);background:var(--hover)}
+.weekDays>div:last-child span {outline:1.5px solid var(--gold);outline-offset:2px}
+.weekCard .row {flex-wrap:wrap;gap:5px}
+.weekCard .row small {color:var(--gold);font-weight:600}
+#copyFeedback {font-size:14px;color:var(--gold)}
+.reportStat input {flex:none}
+button[aria-busy=true] {opacity:.55}
+@media(max-width:860px){
+ nav {display:grid;grid-template-columns:1fr 1.27fr 1fr 1fr;padding-inline:8px}
+ nav button {width:100%;font-size:14px;min-height:54px}
+ main {padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+ .todayLayout {grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+ .todayCover {min-height:122px;padding:20px 18px}
+ .todayCover h1 {max-width:calc(100% - 42px);font-size:1.5rem}
+ .todayCover .coverButton {bottom:10px;right:10px}
+ .todaySide {gap:14px}
+ .todayButtons button,.libraryTabs button {font-size:15px;gap:5px}
+ .libraryTabs button svg {width:18px}
+ #gear,#theme {width:42px;height:44px}
+}
+@media(max-width:375px){
+ .todayButtons button,.libraryTabs button {font-size:14px}
+ .libraryTabs svg {display:none}
+ .checkCard,.weekCard {padding:12px}
+ .weekDays span {width:29px;height:29px}
+ .todayTools button {gap:4px}
+ .dailySummary h2 {font-size:18px}
+}
+
+#emailEntry input {margin-top:6px;min-height:48px}
+#emailEntry input[name=otp] {text-align:center;font:600 24px system-ui;letter-spacing:.32em}
+#emailEntry [role=status]:not(:empty) {margin:12px 0 0;font-size:14px}
+#emailEntry button:disabled {opacity:.62}

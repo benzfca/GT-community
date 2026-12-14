@@ -14,3 +14,8 @@ export const cheers=sqliteTable('cheers',{
  report:text('report').notNull().references(()=>reports.id,{onDelete:'cascade'}),
  actor:text('actor').notNull().references(()=>members.uid)
 },t=>[primaryKey({columns:[t.report,t.actor]})])
+
+export const emailLogins = sqliteTable('email_logins', {
+ subject: text('subject').primaryKey(),
+ member: text('member').notNull().unique().references(() => members.uid, {onDelete:'cascade'})
+})
